@@ -1,4 +1,4 @@
-import { reactive, computed } from 'vue'
+import { reactive, computed, ref } from 'vue'
 
 const SUITS = ['♥', '♦', '♣', '♠']
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
@@ -57,6 +57,8 @@ export function calcScore(cards, hand) {
   return (hand.base + cards.reduce((s, c) => s + c.value, 0)) * hand.mult
 }
 
+const dealVersion = ref(0)
+
 const state = reactive({
   deck: [],
   hand: [],
@@ -82,6 +84,7 @@ function initState() {
   state.status = 'playing'
   state.lastHandName = ''
   state.lastHandScore = 0
+  dealVersion.value++
 }
 
 function selCards() {
@@ -93,6 +96,7 @@ function replenish(toRemove) {
   const fill = state.deck.splice(0, 8 - state.hand.length)
   state.hand = [...state.hand, ...fill]
   state.selected = new Set()
+  dealVersion.value++
 }
 
 function playHand() {
@@ -154,6 +158,7 @@ initState()
 export function useGame() {
   return {
     state,
+    dealVersion,
     selectedCards,
     currentHand,
     currentHandScore,
